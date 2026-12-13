@@ -25,6 +25,7 @@ jobs:
       - run: ruff check app
 
       - run: pytest app/tests -v
+  
   docker:
     needs: lint-test
     runs-on: ubuntu-latest
@@ -36,6 +37,8 @@ jobs:
 
       - name: Build image locally (with GHA cache)
         uses: docker/build-push-action@v6
+        env:
+          BUILDKIT_PROGRESS: plain
         with:
           context: app
           load: true
