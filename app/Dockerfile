@@ -14,3 +14,5 @@ ENV APP_VERSION=${APP_VERSION}
 
 EXPOSE 8000
 CMD ["python", "-m", "flask", "--app", "app", "run", "--host", "0.0.0.0", "--port", "8000"]
+
+# cache-bust
