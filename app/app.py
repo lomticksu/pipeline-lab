@@ -9,7 +9,7 @@ app = Flask(__name__)
 
 @app.get("/")
 def index():
-    return jsonify(service="demo-app", version=APP_VERSION, note="v0.2.0")
+    return jsonify(service="demo-app", version=APP_VERSION, note="v1.0.1")
 
 
 @app.get("/health")
