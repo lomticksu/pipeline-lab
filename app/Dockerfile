@@ -2,7 +2,7 @@
 # чем это грозит, и мы починим его вместе с преподавателем (занятие 1, шаг 4).
 FROM python:3.15-slim
 
-RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
+#RUN pip install --no-cache-dir --upgrade "setuptools>=78.1.1"
 
 WORKDIR /app
 

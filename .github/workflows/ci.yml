@@ -58,8 +58,8 @@ jobs:
         with:
           image-ref: ghcr.io/lomticksu/pipeline-lab:${{ steps.meta.outputs.version }}
           severity: CRITICAL,HIGH
-          ignore-unfixed: true
-          trivyignores: .trivyignore
+          #ignore-unfixed: true
+          #trivyignores: .trivyignore
           exit-code: "1"
 
       - name: Login to GHCR
