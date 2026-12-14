@@ -72,3 +72,59 @@ jobs:
       - name: Push image
         run: |
           echo "${{ steps.meta.outputs.tags }}" | xargs -I{} docker push {}
+  
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/lomticksu/pipeline-lab
+          tags: |
+            type=semver,pattern={{version}}
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Pull image
+        run: |
+          docker pull ghcr.io/lomticksu/pipeline-lab:${{ steps.meta.outputs.version }}
+
+      - name: Run container
+        run: |
+          docker run -d --name demo-app -p 8000:8000 \
+            ghcr.io/lomticksu/pipeline-lab:${{ steps.meta.outputs.version }}
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 15); do
+            if curl -sf http://localhost:8000/health; then
+              echo ""
+              echo "smoke: /health ok after $i attempt(s)"
+              exit 0
+            fi
+            echo "smoke: attempt $i failed, retrying in 1s"
+            sleep 1
+          done
+          echo "smoke: /health never became healthy"
+          exit 1
+
+      - name: Check version on /
+        run: |
+          body=$(curl -sf http://localhost:8000/)
+          echo "GET / -> $body"
+          echo "$body" | grep -q "${{ steps.meta.outputs.version }}"
+
+      - name: Cleanup
+        if: always()
+        run: docker rm -f demo-app || true
